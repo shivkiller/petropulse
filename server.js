@@ -394,3 +394,36 @@ const TABLES = {
 
 const TABLE_NAMES = Object.keys(TABLES);
 const NUM = v => (v === null || v === undefined ? 0 : Number(v));
+
+// ==========================================
+// SERVER STARTUP & HEALTH CHECK
+// ==========================================
+
+// Main route
+app.get('/', (req, res) => {
+  res.status(200).send('PetroPulse Backend is Running Successfully!');
+});
+
+// API health check
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+
+    res.status(200).json({
+      status: 'success',
+      message: 'PetroPulse API and MySQL are connected'
+    });
+  } catch (error) {
+    console.error('Database connection error:', error.message);
+
+    res.status(503).json({
+      status: 'error',
+      message: 'API is running, but database connection failed'
+    });
+  }
+});
+
+// Start Express server
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`PetroPulse server running on port ${PORT}`);
+});
